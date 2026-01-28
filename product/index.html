@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Productos - Módulo 3 JavaScript</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🛒 Gestor de Productos</h1>
+            <p>Aplicación Web Completa - Módulo 3 JavaScript</p>
+        </header>
+
+        <div class="content">
+            <!-- Mensaje de estado -->
+            <div id="mensaje"></div>
+
+            <!-- Formulario para agregar/editar productos -->
+            <section class="form-section">
+                <h2 id="formTitulo"> + Agregar Nuevo Producto</h2>
+                <form id="formularioProducto">
+                    <input type="hidden" id="productoId" value="">
+                    
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Producto *</label>
+                        <input 
+                            type="text" 
+                            id="nombre" 
+                            placeholder="Ej: Laptop HP Pavilion" 
+                            required
+                            maxlength="100"
+                        >
+                        <small>Ingresa el nombre del producto (máximo 100 caracteres)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precio">Precio (USD) *</label>
+                        <input 
+                            type="number" 
+                            id="precio" 
+                            placeholder="Ej: 599.99" 
+                            step="0.01"
+                            min="0"
+                            required
+                        >
+                        <small>Precio en dólares americanos</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <textarea 
+                            id="descripcion" 
+                            placeholder="Describe las características del producto..."
+                            maxlength="500"
+                        ></textarea>
+                        <small>Descripción opcional (máximo 500 caracteres)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnGuardar">
+                            <span>💾</span>
+                            <span>Guardar Producto</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelar" style="display: none;">
+                            <span>x</span>
+                            <span>Cancelar Edición</span>
+                        </button>
+                        <button type="button" class="btn btn-danger" id="btnLimpiarStorage">
+                            <span>🗑️</span>
+                            <span>Limpiar Local Storage</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección de sincronización con API -->
+            <section class="form-section">
+                <h2>🌐 Sincronización con Servidor</h2>
+                <div class="form-actions">
+                    <button class="btn btn-success" id="btnCargarAPI">
+                        <span>⬇️</span>
+                        <span>Cargar desde API</span>
+                    </button>
+                    <button class="btn btn-info" id="btnSincronizar">
+                        <span>🔄</span>
+                        <span>Sincronizar Todo</span>
+                    </button>
+                </div>
+                <small style="display: block; margin-top: 10px; color: #6c757d;">
+                    API URL: <code>https://jsonplaceholder.typicode.com/posts</code> (simulación)
+                </small>
+            </section>
+
+            <!-- Lista de productos -->
+            <section class="products-section">
+                <h2>📦 Lista de Productos</h2>
+                
+                <!-- Estadísticas -->
+                <div class="products-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalProductos">0</div>
+                        <div class="stat-label">Total Productos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="valorTotal">$0.00</div>
+                        <div class="stat-label">Valor Total</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="precioPromedio">$0.00</div>
+                        <div class="stat-label">Precio Promedio</div>
+                    </div>
+                </div>
+
+                <!-- Lista -->
+                <ul id="listaProductos">
+                    <!-- Los productos se renderizarán aquí dinámicamente -->
+                </ul>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>💻 Desarrollado como proyecto del Módulo 3 - JavaScript Avanzado</p>
+            <p><small>Integra: DOM, Local Storage, Fetch API, CRUD Operations</small></p>
+        </footer>
+    </div>
+
+    <!-- Enlace al archivo JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Manager Pro</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="header">
+    <h1>Task Manager Pro</h1>
+  </header>
+
+  <main class="container">
+
+    <section class="card">
+      <form id="taskForm" class="form">
+        <input 
+          type="text" 
+          id="taskInput" 
+          placeholder="Escribe una tarea..."
+          required
+        >
+        <button type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="filters">
+        <button data-filter="all">Todas</button>
+        <button data-filter="active">Pendientes</button>
+        <button data-filter="completed">Completadas</button>
+      </div>
+
+      <ul id="taskList" class="task-list"></ul>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

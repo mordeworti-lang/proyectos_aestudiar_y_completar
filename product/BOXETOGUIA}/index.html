@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Productos - Módulo 3 JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        /* Mensajes de estado */
+        #mensaje {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        #mensaje.exito {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        #mensaje.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        #mensaje.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Formulario */
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Botones */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Lista de productos */
+        .products-section {
+            margin-top: 30px;
+        }
+
+        .products-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .products-stats {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-item .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        #listaProductos {
+            list-style: none;
+        }
+
+        .producto-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .producto-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .producto-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .producto-titulo {
+            font-size: 1.4rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .producto-precio {
+            font-size: 1.5rem;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .producto-descripcion {
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .producto-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .producto-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .producto-actions .btn {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        /* Estado vacío */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .producto-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .products-stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🛒 Gestor de Productos</h1>
+            <p>Aplicación Web Completa - Módulo 3 JavaScript</p>
+        </header>
+
+        <div class="content">
+            <!-- Mensaje de estado -->
+            <div id="mensaje"></div>
+
+            <!-- Formulario para agregar/editar productos -->
+            <section class="form-section">
+                <h2 id="formTitulo">➕ Agregar Nuevo Producto</h2>
+                <form id="formularioProducto">
+                    <input type="hidden" id="productoId" value="">
+                    
+                    <div class="form-group">
+                        <label for="nombre">Nombre del Producto *</label>
+                        <input 
+                            type="text" 
+                            id="nombre" 
+                            placeholder="Ej: Laptop HP Pavilion" 
+                            required
+                            maxlength="100"
+                        >
+                        <small>Ingresa el nombre del producto (máximo 100 caracteres)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="precio">Precio (USD) *</label>
+                        <input 
+                            type="number" 
+                            id="precio" 
+                            placeholder="Ej: 599.99" 
+                            step="0.01"
+                            min="0"
+                            required
+                        >
+                        <small>Precio en dólares americanos</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción</label>
+                        <textarea 
+                            id="descripcion" 
+                            placeholder="Describe las características del producto..."
+                            maxlength="500"
+                        ></textarea>
+                        <small>Descripción opcional (máximo 500 caracteres)</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnGuardar">
+                            <span>💾</span>
+                            <span>Guardar Producto</span>
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelar" style="display: none;">
+                            <span>❌</span>
+                            <span>Cancelar Edición</span>
+                        </button>
+                        <button type="button" class="btn btn-danger" id="btnLimpiarStorage">
+                            <span>🗑️</span>
+                            <span>Limpiar Local Storage</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Sección de sincronización con API -->
+            <section class="form-section">
+                <h2>🌐 Sincronización con Servidor</h2>
+                <div class="form-actions">
+                    <button class="btn btn-success" id="btnCargarAPI">
+                        <span>⬇️</span>
+                        <span>Cargar desde API</span>
+                    </button>
+                    <button class="btn btn-info" id="btnSincronizar">
+                        <span>🔄</span>
+                        <span>Sincronizar Todo</span>
+                    </button>
+                </div>
+                <small style="display: block; margin-top: 10px; color: #6c757d;">
+                    API URL: <code>https://jsonplaceholder.typicode.com/posts</code> (simulación)
+                </small>
+            </section>
+
+            <!-- Lista de productos -->
+            <section class="products-section">
+                <h2>📦 Lista de Productos</h2>
+                
+                <!-- Estadísticas -->
+                <div class="products-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalProductos">0</div>
+                        <div class="stat-label">Total Productos</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="valorTotal">$0.00</div>
+                        <div class="stat-label">Valor Total</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="precioPromedio">$0.00</div>
+                        <div class="stat-label">Precio Promedio</div>
+                    </div>
+                </div>
+
+                <!-- Lista -->
+                <ul id="listaProductos">
+                    <!-- Los productos se renderizarán aquí dinámicamente -->
+                </ul>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>💻 Desarrollado como proyecto del Módulo 3 - JavaScript Avanzado</p>
+            <p><small>Integra: DOM, Local Storage, Fetch API, CRUD Operations</small></p>
+        </footer>
+    </div>
+
+    <!-- Enlace al archivo JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
